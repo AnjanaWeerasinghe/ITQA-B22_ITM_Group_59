@@ -8,3 +8,9 @@ out/
 # The app itself is given by the lecturer. Do not commit it.
 qa-training-app.jar
 application.yml
+
+# Assignment documents. Keep them on your own computer.
+IS4600_Task3_Bug_Report_QA_Training_App*.pdf
+TestCaseDocument_Group*.pdf
+Bug Report Template.docx
+QA_Training_App_Deployment_Guide.pdf
