@@ -21,9 +21,14 @@ downloaded automatically.
    use `qa_training_app`, which holds our bug evidence.
 
    ```sql
-   CREATE DATABASE qa_training_app_test;
+   CREATE DATABASE IF NOT EXISTS qa_training_app_test;
+   CREATE USER IF NOT EXISTS 'qa_user'@'%' IDENTIFIED BY 'replace-with-local-test-password';
    GRANT ALL PRIVILEGES ON qa_training_app_test.* TO 'qa_user'@'%';
    ```
+
+   Replace `replace-with-local-test-password` with the same local test password used by
+   `application.yml` and `src/test/resources/config.properties`. `CREATE USER IF NOT EXISTS` does not
+   change the password of an account that already exists.
 
 2. Start the app on that database, from the folder that holds `qa-training-app.jar` and `application.yml`:
 
@@ -31,8 +36,8 @@ downloaded automatically.
    java -jar qa-training-app.jar "--spring.datasource.url=jdbc:mysql://localhost:3306/qa_training_app_test?serverTimezone=UTC&allowPublicKeyRetrieval=true&useSSL=false"
    ```
 
-3. If your port, database user or password is different, change `src/test/resources/config.properties` on
-   your own computer and do not commit the change.
+3. If your port, database user or password is different, change `application.yml` and
+   `src/test/resources/config.properties` on your own computer as needed; do not commit local changes.
 
 ## Running tests
 
@@ -48,6 +53,18 @@ Keep the quotation marks. On a Mac, use `./mvnw` instead of `.\mvnw`.
 
 Add `-Dheadless=true` to run Chrome without a window. The report is `target/cucumber-report.html`, with a
 screenshot for each failed UI test.
+
+## Jenkins
+
+The root `Jenkinsfile` runs the M4 API scenarios against `qa_training_app_test`. Configure the Jenkins agent
+with JDK 21, MySQL 8, and the test database/user from the setup above. Add a Jenkins **Username with password**
+credential with ID `qa-training-test-db`, using the local `qa_user` account. The pipeline starts the app with
+an explicit test-database URL and stops it after the run.
+
+The app JAR is not committed to this repository. When starting a build, set the `QA_APP_JAR` parameter to a
+path where `qa-training-app.jar` is available on the Jenkins agent. Builds are serialized because each test
+scenario resets the test database. Configure a Jenkins Pipeline job from SCM to use the root `Jenkinsfile`;
+configure a webhook or another build trigger if runs should start automatically on changes.
 
 ## Shared steps
 
